@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 montage = "standard_1020"
 
 # Electrode types
+# NB: if not otherwise specified, all electrodes will be set as EEG by default, therefore we designate which electrodes are EOG here
 eog = ["EOGli", "EOGre", "EOGob", "EOGun"]
 mastoids = ["ReRef"]
 

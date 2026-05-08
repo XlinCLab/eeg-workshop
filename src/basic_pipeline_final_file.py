@@ -15,7 +15,7 @@ epoch_times = {"tmin": -0.2,
                "tmax": 1}
 
 reject = {"eeg": 150e-6}
-         # "eog": 250e-6}
+         # "eog": 250e-6}  # NB: mini-mne doesn't support EOG, hence commented out in this toy script
 
 baseline = None # (-0.2,0)
 
