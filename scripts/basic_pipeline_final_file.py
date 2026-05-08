@@ -23,14 +23,15 @@ conditions = {"ANT": 116,
 # Paths
 raw_path = Path("data/raw")
 
-# Participants
-participants = [
-    '0001',
-    '0002',
-    '0003',
-    #'0004',  # NB: participant 0004 has very messy data causing an epoch to be empty, skip this participant for now
-    '0005',
-]
+# Participant files
+# participants = [
+#     '0001',
+#     '0002',
+#     '0003',
+#     #'0004',  # NB: participant 0004 has very messy data causing an epoch to be empty, skip this participant for now
+#     '0005',
+# ]
+participant_files = raw_path.glob("antOB_*.vhdr")
 
 # Create dictionary of single participant averages
 ss_avs = {c: [] for c in conditions}
@@ -43,11 +44,11 @@ def preprocess(raw, filter_settings, reref_params):
                                     h_freq = filter_settings['h_freq'])
     return raw_filtered
 
-for p in participants:
+for p_file in participant_files:
     # create a raw object from a file on disk
-    raw_filename = raw_path / ("antOB_" + p + ".vhdr")
-    print(f"Processing participant {p}: {raw_filename.stem}")
-    raw = SimpleRaw(raw_filename)
+    #raw_filename = raw_path / ("antOB_" + p + ".vhdr")
+    print(f"Processing participant file: {p_file.stem}")
+    raw = SimpleRaw(p_file)
 
     preprocessed = preprocess(raw, 
                             filter_settings=filter_settings, 
