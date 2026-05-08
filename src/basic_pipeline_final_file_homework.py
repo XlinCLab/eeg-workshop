@@ -1,8 +1,9 @@
-from mini_mne import SimpleRaw, SimpleEpoch, plot_evokeds, grand_average
-from pathlib import Path
 import os
 from collections import defaultdict
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+from mini_mne import SimpleEpoch, SimpleRaw, grand_average, plot_evokeds
 
 # Parameters
 filter_settings = {"l_freq": 0.1,

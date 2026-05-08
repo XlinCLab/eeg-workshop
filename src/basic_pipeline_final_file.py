@@ -1,6 +1,9 @@
-from mini_mne import SimpleRaw, SimpleEpoch, plot_evokeds, grand_average
 from pathlib import Path
+
 import matplotlib.pyplot as plt
+from mini_mne import SimpleEpoch, SimpleRaw, grand_average, plot_evokeds
+
+from src.preproc import preprocess
 
 # Parameters
 filter_settings = {"l_freq": 0.1,
@@ -36,14 +39,6 @@ exclude = ["antOB_0004"]
 
 # Create dictionary of single participant averages
 ss_avs = {c: [] for c in conditions}
-
-# define a preprocessing function
-def preprocess(raw, filter_settings, reref_params):
-    raw_reref = raw.re_reference(reref_params)
-    raw_filtered = raw_reref.filter(
-                                    l_freq = filter_settings['l_freq'],
-                                    h_freq = filter_settings['h_freq'])
-    return raw_filtered
 
 for p_file in participant_files:
     if p_file.stem in exclude:
