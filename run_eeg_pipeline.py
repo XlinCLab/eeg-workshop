@@ -1,0 +1,86 @@
+import mne
+from pathlib import Path
+from src.preproc import preproc
+from src.epoch import create_epochs
+from src.average import create_ss_avg, create_grand_average
+import matplotlib.pyplot as plt
+
+##### PARAMETERS #####
+
+# Montage
+montage = "standard_1020"
+
+# Electrode types
+eog = ["EOGli", "EOGre", "EOGob", "EOGun"]
+mastoids = ["ReRef"]
+
+# Filter settings
+filter_settings = {"l_freq": 0.1,
+                   "h_freq": 30}
+
+
+# Epoching and rejection settings
+epoch_times = {"tmin": -0.2,
+               "tmax": 1}
+
+reject = {"eeg": 150e-6,
+          "eog": 250e-6}
+
+baseline = None
+
+# Event IDs
+conditions = {"ANT": 116,
+              "REL": 126,
+              "NON": 136}
+
+# Electrodes for plotting
+plot_picks = ["F7", "F3", "Fz", "F4", "F8", "C3", "Cz", "C4", "P7", "P3", "Pz", "P4", "P8"]
+
+
+##### FILE PATHS #####
+
+# Paths
+DATA_PATH = Path("data")
+RAW_PATH = DATA_PATH / "raw"
+PROCESSED_PATH = DATA_PATH / "processed"
+EPOCHS_PATH = DATA_PATH / "epochs"
+DIAGNOSTICS_PATH = DATA_PATH / "diagnostics"
+AV_PATH = DATA_PATH / "evokeds"
+PLOT_PATH = Path("outputs/plots")
+
+# List of raw input files
+raw_files = [r for r in RAW_PATH.glob("*.vhdr")]
+
+raw_test = [raw_files[0]]
+
+##### READ RAW FILES AND RUN PREPROCESSING PIPELINE #####
+
+for r in raw_files:
+
+    # extract participant ID
+    subj_ID = r.stem
+    print(f"processing {subj_ID}")
+
+    # read raw file
+    raw = mne.io.read_raw(r, eog = eog, misc = mastoids,  preload = True)
+
+    # preprocess and save processed file
+    processed = preproc(raw, reref = "old_BV", mastoid_chans = mastoids,
+                        l_freq = filter_settings["l_freq"], h_freq = filter_settings["h_freq"])
+    processed.save(PROCESSED_PATH / (subj_ID + "_raw.fif.gz"), overwrite = True)
+
+    # epoch data and save epochs
+    epochs = create_epochs(processed, subj_ID, tmin = epoch_times['tmin'], tmax = epoch_times['tmax'],
+                           event_id = conditions, baseline = baseline, reject = reject,
+                           diagnostics_dir = DIAGNOSTICS_PATH / "epochs_dropped")
+    epochs.save(EPOCHS_PATH / (subj_ID + "_epo.fif.gz"), overwrite = True)
+
+    # create single subject averages
+    erps = create_ss_avg(epochs, subj_ID, conditions, AV_PATH, plot=True, 
+                         plot_path = DIAGNOSTICS_PATH / "ss_avg_plots")
+    
+    # create grand averages
+    grand_avs = create_grand_average(AV_PATH, conditions, plot=True, 
+                                     plot_path = PLOT_PATH, plot_picks = plot_picks)
+
+plt.close('all')
