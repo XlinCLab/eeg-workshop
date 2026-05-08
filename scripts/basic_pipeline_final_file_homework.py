@@ -72,6 +72,6 @@ picks = ["Cz"]
 
 plot_evokeds(grand_averaged_erps, picks=picks, invert_y=True, show = False)
 output_path = Path("outputs")
-grand_mean_outfile = output_path / "grand_mean_erp.png"
+grand_mean_outfile = output_path / "grand_mean_erp_homework.png"
 plt.savefig(grand_mean_outfile)
 plt.close('all')

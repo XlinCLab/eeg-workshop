@@ -1,5 +1,6 @@
-from mini_mne import SimpleRaw, SimpleEpoch, plot_evokeds
+from mini_mne import SimpleRaw, SimpleEpoch, plot_evokeds, grand_average
 from pathlib import Path
+import matplotlib.pyplot as plt
 
 # Parameters
 filter_settings = {"l_freq": 0.1,
@@ -22,6 +23,18 @@ conditions = {"ANT": 116,
 # Paths
 raw_path = Path("data/raw")
 
+# Participants
+participants = [
+    '0001',
+    '0002',
+    '0003',
+    #'0004',  # NB: participant 0004 has very messy data causing an epoch to be empty, skip this participant for now
+    '0005',
+]
+
+# Create dictionary of single participant averages
+ss_avs = {c: [] for c in conditions}
+
 # define a preprocessing function
 def preprocess(raw, filter_settings, reref_params):
     raw_reref = raw.re_reference(reref_params)
@@ -30,26 +43,36 @@ def preprocess(raw, filter_settings, reref_params):
                                     h_freq = filter_settings['h_freq'])
     return raw_filtered
 
-# create a raw object from a file on disk
-raw_filename = raw_path / "antOB_0001.vhdr"
-raw = SimpleRaw(raw_filename)
+for p in participants:
+    # create a raw object from a file on disk
+    raw_filename = raw_path / ("antOB_" + p + ".vhdr")
+    print(f"Processing participant {p}: {raw_filename.stem}")
+    raw = SimpleRaw(raw_filename)
 
-preprocessed = preprocess(raw, 
-                        filter_settings=filter_settings, 
-                        reref_params=reref_params)
+    preprocessed = preprocess(raw, 
+                            filter_settings=filter_settings, 
+                            reref_params=reref_params)
 
-# extract events and event_id
-events, event_id = preprocessed.get_events()
+    # extract events and event_id
+    events, event_id = preprocessed.get_events()
 
-epochs = SimpleEpoch(preprocessed, events, conditions, 
-                     tmin = epoch_times['tmin'],
-                     tmax = epoch_times['tmax'],
-                     baseline = baseline,
-                     reject = reject
-                     )
+    epochs = SimpleEpoch(preprocessed, events, conditions, 
+                        tmin = epoch_times['tmin'],
+                        tmax = epoch_times['tmax'],
+                        baseline = baseline,
+                        reject = reject
+                        )
 
-erps = {c: epochs[c].average() for c in conditions}
+    erps = {c: epochs[c].average() for c in conditions}
+    for c in conditions:
+        ss_avs[c].append(erps[c])
+
+grand_avs = {c: grand_average(ss_avs[c]) for c in conditions}
 
 picks = ["Cz"]
 
-plot_evokeds(erps, picks=picks, invert_y=True)
+plot_evokeds(grand_avs, picks=picks, invert_y=True, show=False)
+output_path = Path("outputs")
+grand_mean_outfile = output_path / "grand_mean_erp.png"
+plt.savefig(grand_mean_outfile)
+plt.close('all')
