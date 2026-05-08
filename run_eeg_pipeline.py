@@ -47,6 +47,7 @@ PROCESSED_PATH = DATA_PATH / "processed"
 EPOCHS_PATH = DATA_PATH / "epochs"
 DIAGNOSTICS_PATH = DATA_PATH / "diagnostics"
 AV_PATH = DATA_PATH / "evokeds"
+GRAND_PATH = DATA_PATH / "grand_avs"
 PLOT_PATH = Path("outputs/plots")
 
 # List of raw input files
@@ -81,7 +82,7 @@ for r in raw_files:
                          plot_path = DIAGNOSTICS_PATH / "ss_avg_plots")
     
 # create grand averages
-grand_avs = create_grand_average(AV_PATH, conditions, plot=True, 
+grand_avs = create_grand_average(AV_PATH, GRAND_PATH, conditions, plot=True, 
                                     plot_path = PLOT_PATH, plot_picks = plot_picks)
 
 plt.close('all')

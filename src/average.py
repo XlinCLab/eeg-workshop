@@ -20,7 +20,7 @@ def create_ss_avg(epochs, subj, conditions, av_path, plot=False, plot_path=None,
 
     return erps
 
-def create_grand_average(av_path, conditions, plot=False, plot_path=None, plot_picks=None):
+def create_grand_average(av_path, grand_path, conditions, plot=False, plot_path=None, plot_picks=None):
 
     # Get list of single subject average files
     av_files = {cond: list(av_path.glob( "*" + cond + "_ave.fif.gz")) for cond in conditions}
@@ -36,7 +36,7 @@ def create_grand_average(av_path, conditions, plot=False, plot_path=None, plot_p
 
     for condition, av in grand_avs.items():
         # save each ss average to file
-        av.save(av_path / (condition + "_grand_ave.fif.gz"), overwrite = True)
+        av.save(grand_path / (condition + "_grand_ave.fif.gz"), overwrite = True)
 
     if plot:
         if plot_path is None:
