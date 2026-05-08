@@ -80,8 +80,8 @@ for r in raw_files:
     erps = create_ss_avg(epochs, subj_ID, conditions, AV_PATH, plot=True, 
                          plot_path = DIAGNOSTICS_PATH / "ss_avg_plots")
     
-    # create grand averages
-    grand_avs = create_grand_average(AV_PATH, conditions, plot=True, 
-                                     plot_path = PLOT_PATH, plot_picks = plot_picks)
+# create grand averages
+grand_avs = create_grand_average(AV_PATH, conditions, plot=True, 
+                                    plot_path = PLOT_PATH, plot_picks = plot_picks)
 
 plt.close('all')
