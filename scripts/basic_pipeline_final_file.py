@@ -32,6 +32,7 @@ raw_path = Path("data/raw")
 #     '0005',
 # ]
 participant_files = raw_path.glob("antOB_*.vhdr")
+exclude = ["antOB_0004"]
 
 # Create dictionary of single participant averages
 ss_avs = {c: [] for c in conditions}
@@ -45,6 +46,9 @@ def preprocess(raw, filter_settings, reref_params):
     return raw_filtered
 
 for p_file in participant_files:
+    if p_file.stem in exclude:
+        print(f"Excluding participant file: {p_file.stem}")
+        continue
     # create a raw object from a file on disk
     #raw_filename = raw_path / ("antOB_" + p + ".vhdr")
     print(f"Processing participant file: {p_file.stem}")
