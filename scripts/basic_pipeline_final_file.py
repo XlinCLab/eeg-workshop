@@ -74,7 +74,7 @@ for p_file in participant_files:
 
 grand_avs = {c: grand_average(ss_avs[c]) for c in conditions}
 
-picks = ["Cz"]
+picks = ["Cz"] # NB: Ina said that Pz is actually a better choice to reveal the pattern in the data, but not important for understanding the processing
 
 plot_evokeds(grand_avs, picks=picks, invert_y=True, show=False)
 output_path = Path("outputs")
