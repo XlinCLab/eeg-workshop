@@ -1,5 +1,6 @@
-import mne
 import matplotlib.pyplot as plt
+import mne
+
 
 def create_ss_avg(epochs, subj, conditions, av_path, plot=False, plot_path=None, plot_picks=None):
     # create an average per condition

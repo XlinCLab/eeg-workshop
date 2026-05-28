@@ -19,6 +19,12 @@ mastoids = ["ReRef"]
 filter_settings = {"l_freq": 0.1,
                    "h_freq": 30}
 
+# Bad electrodes
+# options: None, list of electrodes to mark manually or "Ransac" to detect automatically
+bads = "Ransac"
+
+# ICA settings
+ica = "eog"
 
 # Epoching and rejection settings
 epoch_times = {"tmin": -0.2,
@@ -26,6 +32,9 @@ epoch_times = {"tmin": -0.2,
 
 reject = {"eeg": 150e-6,
           "eog": 250e-6}
+
+# don't reject based on EOG after ICA correction
+reject_after_ica = {"eeg": 150e-6}
 
 baseline = None
 
@@ -67,14 +76,16 @@ for r in raw_files:
     raw = mne.io.read_raw(r, eog = eog, misc = mastoids,  preload = True)
 
     # preprocess and save processed file
-    processed = preproc(raw, reref = "old_BV", mastoid_chans = mastoids,
+    processed = preproc(raw, subj = subj_ID, reref = "old_BV", mastoid_chans = mastoids, bads = bads,
+                        ica = ica, ica_dir = DIAGNOSTICS_PATH / "ica",
                         l_freq = filter_settings["l_freq"], h_freq = filter_settings["h_freq"])
     processed.save(PROCESSED_PATH / (subj_ID + "_raw.fif.gz"), overwrite = True)
 
     # epoch data and save epochs
     epochs = create_epochs(processed, subj_ID, tmin = epoch_times['tmin'], tmax = epoch_times['tmax'],
-                           event_id = conditions, baseline = baseline, reject = reject,
-                           diagnostics_dir = DIAGNOSTICS_PATH / "epochs_dropped")
+                           event_id = conditions, baseline = baseline, reject = reject_after_ica,
+                           diagnostics_dir = DIAGNOSTICS_PATH / "epochs_dropped",
+                           preproc_suffix = ica)
     epochs.save(EPOCHS_PATH / (subj_ID + "_epo.fif.gz"), overwrite = True)
 
     # create single subject averages
@@ -83,6 +94,6 @@ for r in raw_files:
     
 # create grand averages
 grand_avs = create_grand_average(AV_PATH, GRAND_PATH, conditions, plot=True, 
-                                    plot_path = PLOT_PATH, plot_picks = plot_picks)
+                                     plot_path = PLOT_PATH, plot_picks = plot_picks)
 
 plt.close('all')

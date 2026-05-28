@@ -32,6 +32,7 @@ dependencies = [
     "pooch==1.9.0",
     "pymatreader==1.2.3",
     "pyparsing==3.3.2",
+    "pyprep>=0.6.0",
     "python-dateutil==2.9.0.post0",
     "requests==2.33.1",
     "scikit-learn==1.8.0",
