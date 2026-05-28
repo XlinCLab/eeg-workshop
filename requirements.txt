@@ -1,4 +1,5 @@
 matplotlib
 mini-mne
 mne
+pybv>=0.7.6
 pyprep

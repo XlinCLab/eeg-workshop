@@ -30,6 +30,7 @@ dependencies = [
     "pillow==12.2.0",
     "platformdirs==4.9.6",
     "pooch==1.9.0",
+    "pybv>=0.7.6",
     "pymatreader==1.2.3",
     "pyparsing==3.3.2",
     "pyprep>=0.6.0",
