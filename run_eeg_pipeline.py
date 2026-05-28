@@ -24,7 +24,7 @@ filter_settings = {"l_freq": 0.1,
 bads = "Ransac"
 
 # ICA settings
-ica = "eog"
+ica = "eog"  # NB: assumes there are EOG channels in order to compute correlation between them and detected events in order to identify eye-based signals
 
 # Epoching and rejection settings
 epoch_times = {"tmin": -0.2,
@@ -34,6 +34,7 @@ reject = {"eeg": 150e-6,
           "eog": 250e-6}
 
 # don't reject based on EOG after ICA correction
+# reason is that ICA corrects EOG-related activity but only does so for EEG electrodes
 reject_after_ica = {"eeg": 150e-6}
 
 baseline = None

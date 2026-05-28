@@ -75,7 +75,7 @@ def set_bads(raw, bads: list | bad_option_ransac | None = None):
 
 def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None, reject = None, n_jobs = -1):
 
-    """Compute ICA-based EOG correction
+    """Compute ICA-based EOG correction (NB: assumes there are EOG channels in order to compute correlation of events with those channels to identify eye-based signals)
     Parameters:
     raw: mne raw object
     subj: participant ID
@@ -85,15 +85,17 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
     n_jobs: number of parallel jobs to use (default: -1 = detects max number automatically)
     """
 
-    # dict for determining appropriate (recommended) high-frequency cutoff depending on the tye of ICA
-    hfreq_options = {"label": 100.0,
-                     "eog": 40.0}
     
     # set average reference (recommended for icalabel; shouldn't interfere with eog option)
     raw.set_eeg_reference(ref_channels = 'average')
 
     # apply filter to copy of the raw data
-    raw_filtered =  raw.copy().filter(1.0, hfreq_options[ica_type],
+    # copy needed because 1.0 Hz high-pass is too high for normal processing but required for ICA
+    # dict for determining appropriate (recommended) high-frequency cutoff depending on the tye of ICA
+    hfreq_options = {"label": 100.0,
+                     "eog": 40.0}
+    lfreq = 1.0
+    raw_filtered =  raw.copy().filter(lfreq, hfreq_options[ica_type],
                      l_trans_bandwidth='auto',
                      h_trans_bandwidth='auto',
                      filter_length='auto',
