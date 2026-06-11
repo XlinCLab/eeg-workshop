@@ -2,10 +2,16 @@ import mne
 from mne_bids import write_raw_bids, BIDSPath
 
 
-def bids_conversion(raw,output_path,subj,task,triggers=None,session=None,run=None,line_freq=50,overwrite=True): 
+def bids_conversion(filename, output_path, task, eog=None, mastoids=None, triggers=None, session=None, run=None, line_freq=50,overwrite=True): 
     """
     Convert to BIDS format
     """
+    # extract participant ID
+    subj = filename.stem
+    
+    # read raw file
+    raw = mne.io.read_raw(filename, eog = eog, misc = mastoids)
+
     raw.info['line_freq'] = line_freq  # specify power line frequency as required by BIDS
 
     try:
@@ -18,7 +24,7 @@ def bids_conversion(raw,output_path,subj,task,triggers=None,session=None,run=Non
 
     events,event_id = mne.events_from_annotations(raw, event_id = 'auto')
 
-    if triggers == None:
+    if triggers is None:
         event_id_new = event_id
     else:
         event_id_new = {triggers[id]: trigger for (id,trigger) in event_id.items()}

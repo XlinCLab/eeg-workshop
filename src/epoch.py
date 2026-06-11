@@ -1,7 +1,7 @@
+import pandas as pd
 import mne
 
-
-def create_epochs(processed, subj, tmin, tmax, event_id = None, baseline = None, reject = None,
+def create_epochs(processed, subj, tmin, tmax, events, event_id, baseline = None, reject = None,
                   diagnostics_dir = None, preproc_suffix = None):
     """Create epochs from continuous EEG data
 
@@ -10,26 +10,23 @@ def create_epochs(processed, subj, tmin, tmax, event_id = None, baseline = None,
     subj: participant ID
     tmin: start of epoch (in s) relative to event onset
     tmax: end of epoch (in s) relative to event onset
-    event_id: dict of event codes to trigger mappings; default: None (use automatically extracted event_id)
+    events: array of triggers (numpy.ndarray)
+    event_id: dict of event codes to trigger mappings
     baseline: tuple (start, end) of baseline interval (in s) relative to event onset; default: None (no baseline correction)
     reject: dict of rejection thresholds; default: None (no rejection criteria applied)
     diagnostics_dir: path to directory for saving drop_log image; default: None (no drop_log images saved)
     preproc_suffix: suffix to indicate preprocessing options (typically ICA); default: None
     """
 
-    # extract events and event_id
-    events, default_id = mne.events_from_annotations(processed)
-
-    if event_id:
-        event_id_epoch = event_id
-    else:
-        event_id_epoch = default_id
-
-    epochs = mne.Epochs(processed, events, event_id_epoch, 
+    epochs = mne.Epochs(processed, 
+                     events = events, 
+                     event_id = event_id, 
                      tmin =tmin,
                      tmax = tmax,
                      baseline = baseline,
-                     reject = reject
+                     reject = reject,
+                     # handle duplicate triggers
+                     event_repeated = "drop"
                      )
 
     epochs.drop_bad()                 
@@ -38,3 +35,39 @@ def create_epochs(processed, subj, tmin, tmax, event_id = None, baseline = None,
     drop_log.savefig(diagnostics_dir / (subj + "_" + str(preproc_suffix) + "_drop_log.png"))
         
     return epochs
+
+def retrieve_window_avs(epochs, windows, subj, outfile):
+    """Retrieve average voltage from specified windows. Simplified version of retrieve from philistine.mne
+
+    Parameters:
+    epochs: mne Epochs object
+    windows: dict of window_name: window
+    subj: string specifying participant ID
+    outfile: filename for saving csv file
+    """
+
+    # extract data from epochs to pandas data frame
+    epoch_data = epochs.to_data_frame()
+
+    # initialise a list to store the dfs for each window
+    av_dfs = []
+
+    # compute average values per window
+    for wname, wtimes in windows.items():
+        print(wname, wtimes)
+        epoch_data_truncated = epoch_data[(epoch_data['time'] >= wtimes[0]) & (epoch_data['time'] <= wtimes[1])]
+        epoch_data_truncated = epoch_data_truncated.drop(columns=['time'])
+        epoch_data_av = epoch_data_truncated.groupby(['condition', 'epoch'], as_index = False).agg('mean')
+        epoch_data_av["wname"] = wname
+        epoch_data_av["wtimes"] = f"{wtimes[0]}..{wtimes[1]}"
+        epoch_data_av["subj"] = subj
+
+        av_dfs.append(epoch_data_av)
+    
+    # concatenate individual window data frames
+    all_wins = pd.concat(av_dfs)
+    all_wins.reset_index(drop = True, inplace = True)
+    
+    # write to csv
+    all_wins.to_csv(outfile, sep=',')
+

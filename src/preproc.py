@@ -1,11 +1,11 @@
-import csv
-from typing import Literal
-
-import matplotlib.pyplot as plt
 import mne
-from autoreject import get_rejection_threshold
-from mne.preprocessing import ICA, create_eog_epochs
+import matplotlib.pyplot as plt
 from pyprep import NoisyChannels
+from autoreject import get_rejection_threshold
+from mne.preprocessing import ICA
+from mne.preprocessing import create_eog_epochs
+# import csv
+from typing import Literal
 
 bad_option_ransac = Literal["Ransac"]
 ica_types = Literal["label","eog"]
@@ -137,7 +137,7 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
 
         try:
             eog_inds, scores = ica.find_bads_eog(eog_epochs)
-        except:
+        except Exception: # TODO should replace with more specific exception if possible
             print('Couldn\'t identify any EOG events; abandoning ICA')
             return raw
         
@@ -172,7 +172,7 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
                 index = str(comp+1)
                 ica_plot_name =  ica_dir / (subj + '_ica_plot_' + ica_type + '_' + index + '.png')
                 ica.plot_properties(eog_epochs, picks=eog_inds, psd_args={'fmax':35.}, image_args={'sigma':1.}, show=False)[comp].savefig(ica_plot_name)
-        except:
+        except Exception: # TODO should replace with more specific exception if possible
             print("error plotting ICA components")
 
         plt.close('all')
@@ -226,6 +226,9 @@ def preproc(raw, subj, montage = "standard_1020", reref = None, mastoid_chans = 
 
     # filter
     raw_filtered = raw_rereferenced.filter(l_freq = l_freq, h_freq = h_freq, n_jobs = n_jobs)
+
+    # interpolate bad electrodes and remove from info
+    raw_filtered.interpolate_bads(reset_bads = True)
 
     return raw_filtered
 

@@ -1,5 +1,6 @@
 matplotlib
 mini-mne
 mne
+pandas
 pybv>=0.7.6
 pyprep

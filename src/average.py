@@ -1,6 +1,5 @@
-import matplotlib.pyplot as plt
 import mne
-
+import matplotlib.pyplot as plt
 
 def create_ss_avg(epochs, subj, conditions, av_path, plot=False, plot_path=None, plot_picks=None):
     # create an average per condition
@@ -17,7 +16,7 @@ def create_ss_avg(epochs, subj, conditions, av_path, plot=False, plot_path=None,
         mne.viz.plot_compare_evokeds(erps, picks = plot_picks, invert_y = True, 
                                      axes = "topo", show = False)
         
-        plt.savefig(plot_path / (subj + "ss_av.png"))
+        plt.savefig(plot_path / (subj + "ss_av.png"), dpi = 200)
 
     return erps
 
@@ -36,7 +35,7 @@ def create_grand_average(av_path, grand_path, conditions, plot=False, plot_path=
     grand_avs = {cond: mne.grand_average(ss_avs[cond]) for cond in conditions}
 
     for condition, av in grand_avs.items():
-        # save each ss average to file
+        # save each grand average to file
         av.save(grand_path / (condition + "_grand_ave.fif.gz"), overwrite = True)
 
     if plot:
@@ -46,6 +45,6 @@ def create_grand_average(av_path, grand_path, conditions, plot=False, plot_path=
         mne.viz.plot_compare_evokeds(grand_avs, picks = plot_picks, invert_y = True, 
                                      axes = "topo", show = False)
         
-        plt.savefig(plot_path / ("grand_av.png"))
+        plt.savefig(plot_path / ("grand_av.png"), dpi = 200)
 
     return grand_avs
