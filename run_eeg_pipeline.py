@@ -61,7 +61,7 @@ conditions = {"ANT": 116,
 windows = {
         "prestim":(-0.2, 0),
         "n400" : (0.35, 0.5),
-        "late_pos": (0.50, 0.8)
+        "late_pos": (0.50, 0.8)  # somewhat later than typical because participants in study for sample data were older adults
         }
 
 # Electrodes for plotting
@@ -132,6 +132,7 @@ for b in BIDS_PATH.glob("sub-*"):
                                         item_position=-6)
 
     # Epoch data and save epochs
+    # NB: Rejection parameters differ depending on whether ICA is performed
     if ica:
         reject_epochs = reject_after_ica
     else:
@@ -176,3 +177,7 @@ grand_avs = create_grand_average(av_path = AV_PATH,
 
 # close plots in memory
 plt.close('all')
+
+
+# Further steps:
+# - Export windowed .csv data for statistical analysis

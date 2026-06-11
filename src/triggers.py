@@ -9,6 +9,7 @@ def process_triggers(raw, convert = False, critical_triggers = None, item_positi
     critical_triggers: dictionary of event_type: trigger mappings (required if convert=True; default: None)
     item_position: int specifying the position of the item trigger relative to the critical trigger (required if convert=True; default: None)
     """
+    # NB: if audio files are part of study analysis, they would be handled in this step as e.g. audio file start time is a trigger anchor
 
     # basic input validation
     if convert and None in (critical_triggers, item_position):
