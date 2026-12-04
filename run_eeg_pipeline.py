@@ -12,7 +12,7 @@ from src.average import create_ss_avg, create_grand_average
 
 ##### OPTIONS #####
 # Perform BIDS conversion?
-convert_bids = False
+convert_bids = True
 # Recompute preprocessing / epoching if file already exists?
 compute_from_scratch = False
 
