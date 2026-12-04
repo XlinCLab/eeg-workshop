@@ -1,0 +1,171 @@
+Brain Vision Data Exchange Header File Version 1.0
+; Data created by the Vision Recorder
+
+[Common Infos]
+Codepage=UTF-8
+DataFile=antOB_0003.eeg
+MarkerFile=antOB_0003.vmrk
+DataFormat=BINARY
+; Data orientation: MULTIPLEXED=ch1,pt1, ch2,pt1 ...
+DataOrientation=MULTIPLEXED
+NumberOfChannels=32
+; Sampling interval in microseconds
+SamplingInterval=2000
+
+[Binary Infos]
+BinaryFormat=INT_16
+
+[Channel Infos]
+; Each entry: Ch<Channel number>=<Name>,<Reference channel name>,
+; <Resolution in "Unit">,<Unit>, Future extensions..
+; Fields are delimited by commas, some fields might be omitted (empty).
+; Commas in channel names are coded as "\1".
+Ch1=F7,,0.1,µV
+Ch2=F3,,0.1,µV
+Ch3=Fz,,0.1,µV
+Ch4=F4,,0.1,µV
+Ch5=F8,,0.1,µV
+Ch6=FC5,,0.1,µV
+Ch7=FC1,,0.1,µV
+Ch8=FCz,,0.1,µV
+Ch9=FC2,,0.1,µV
+Ch10=FC6,,0.1,µV
+Ch11=POz,,0.1,µV
+Ch12=C3,,0.1,µV
+Ch13=Cz,,0.1,µV
+Ch14=C4,,0.1,µV
+Ch15=Oz,,0.1,µV
+Ch16=CP5,,0.1,µV
+Ch17=CP1,,0.1,µV
+Ch18=CPz,,0.1,µV
+Ch19=CP2,,0.1,µV
+Ch20=CP6,,0.1,µV
+Ch21=P7,,0.1,µV
+Ch22=P3,,0.1,µV
+Ch23=Pz,,0.1,µV
+Ch24=P4,,0.1,µV
+Ch25=P8,,0.1,µV
+Ch26=O1,,0.1,µV
+Ch27=O2,,0.1,µV
+Ch28=EOGli,,0.1,µV
+Ch29=EOGre,,0.1,µV
+Ch30=EOGob,,0.1,µV
+Ch31=EOGun,,0.1,µV
+Ch32=ReRef,,0.1,µV
+
+[Comment]
+
+A m p l i f i e r  S e t u p
+============================
+Number of channels: 32
+Sampling Rate [Hz]: 500
+Sampling Interval [µS]: 2000
+
+Channels
+--------
+#     Name      Phys. Chn.    Resolution / Unit   Low Cutoff [s]   High Cutoff [Hz]   Notch [Hz]
+1     F7          1                0.1 µV             10             1000              Off
+2     F3          2                0.1 µV             10             1000              Off
+3     Fz          3                0.1 µV             10             1000              Off
+4     F4          4                0.1 µV             10             1000              Off
+5     F8          5                0.1 µV             10             1000              Off
+6     FC5         6                0.1 µV             10             1000              Off
+7     FC1         7                0.1 µV             10             1000              Off
+8     FCz         8                0.1 µV             10             1000              Off
+9     FC2         9                0.1 µV             10             1000              Off
+10    FC6         10               0.1 µV             10             1000              Off
+11    POz         11               0.1 µV             10             1000              Off
+12    C3          12               0.1 µV             10             1000              Off
+13    Cz          13               0.1 µV             10             1000              Off
+14    C4          14               0.1 µV             10             1000              Off
+15    Oz          15               0.1 µV             10             1000              Off
+16    CP5         16               0.1 µV             10             1000              Off
+17    CP1         17               0.1 µV             10             1000              Off
+18    CPz         18               0.1 µV             10             1000              Off
+19    CP2         19               0.1 µV             10             1000              Off
+20    CP6         20               0.1 µV             10             1000              Off
+21    P7          21               0.1 µV             10             1000              Off
+22    P3          22               0.1 µV             10             1000              Off
+23    Pz          23               0.1 µV             10             1000              Off
+24    P4          24               0.1 µV             10             1000              Off
+25    P8          25               0.1 µV             10             1000              Off
+26    O1          26               0.1 µV             10             1000              Off
+27    O2          27               0.1 µV             10             1000              Off
+28    EOGli       28               0.1 µV             10             1000              Off
+29    EOGre       29               0.1 µV             10             1000              Off
+30    EOGob       30               0.1 µV             10             1000              Off
+31    EOGun       31               0.1 µV             10             1000              Off
+32    ReRef       32               0.1 µV             10             1000              Off
+
+S o f t w a r e  F i l t e r s
+==============================
+#     Low Cutoff [s]   High Cutoff [Hz]   Notch [Hz]
+1      0.3              70                 50
+2      0.3              70                 50
+3      0.3              70                 50
+4      0.3              70                 50
+5      0.3              70                 50
+6      0.3              70                 50
+7      0.3              70                 50
+8      0.3              70                 50
+9      0.3              70                 50
+10     0.3              70                 50
+11     0.3              70                 50
+12     0.3              70                 50
+13     0.3              70                 50
+14     0.3              70                 50
+15     0.3              70                 50
+16     0.3              70                 50
+17     0.3              70                 50
+18     0.3              70                 50
+19     0.3              70                 50
+20     0.3              70                 50
+21     0.3              70                 50
+22     0.3              70                 50
+23     0.3              70                 50
+24     0.3              70                 50
+25     0.3              70                 50
+26     0.3              70                 50
+27     0.3              70                 50
+28     0.3              70                 50
+29     0.3              70                 50
+30     0.3              70                 50
+31     0.3              70                 50
+32     0.3              70                 50
+
+
+Impedance [kOhm] at 10:27:28 :
+F7:           2
+F3:           1
+Fz:           2
+F4:           2
+F8:           1
+FC5:          5
+FC1:          5
+FCz:          9
+FC2:          5
+FC6:          3
+POz:          7
+C3:           2
+Cz:           6
+C4:           3
+Oz:           5
+CP5:          3
+CP1:          7
+CPz:          4
+CP2:         10
+CP6:          2
+P7:           1
+P3:           2
+Pz:           4
+P4:           3
+P8:           1
+O1:           5
+O2:           4
+EOGli:        4
+EOGre:        6
+EOGob:        7
+EOGun:        8
+ReRef:        1
+Ref:          1
+Gnd:          2
