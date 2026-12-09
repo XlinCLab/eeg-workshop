@@ -73,7 +73,7 @@ task = "langproc"
 ##### FILE PATHS #####
 
 # Paths
-DATA_PATH = Path("data")
+DATA_PATH = Path("trace-data")
 RAW_PATH = DATA_PATH / "sourcedata"
 BIDS_PATH = DATA_PATH / "raw_bids"
 PROCESSED_PATH = DATA_PATH / "processed"
