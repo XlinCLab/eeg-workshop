@@ -91,7 +91,7 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
 
     # apply filter to copy of the raw data
     # copy needed because 1.0 Hz high-pass is too high for normal processing but required for ICA
-    # dict for determining appropriate (recommended) high-frequency cutoff depending on the tye of ICA
+    # dict for determining appropriate (recommended) high-frequency cutoff depending on the type of ICA
     hfreq_options = {"label": 100.0,
                      "eog": 40.0}
     lfreq = 1.0

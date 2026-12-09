@@ -19,6 +19,7 @@ compute_from_scratch = False
 ##### PARAMETERS #####
 
 # Montage
+# NB: this variable is not passed anywhere
 montage = "standard_1020"
 
 # Electrode types
@@ -150,7 +151,8 @@ for b in BIDS_PATH.glob("sub-*"):
                                 tmax = epoch_times['tmax'],
                                 events = events,
                                 event_id = event_id, 
-                                baseline = baseline, reject = reject_epochs,
+                                baseline = baseline,
+                                reject = reject_epochs,
                                 diagnostics_dir = DIAGNOSTICS_PATH / "epochs_dropped",
                                 preproc_suffix = ica)
         epochs.save(epochs_file, overwrite = True)
