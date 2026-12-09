@@ -189,7 +189,7 @@ for b in BIDS_PATH.glob("sub-*"):
         epochs.save(epochs_file, overwrite = True)
     
     # Retrieve average voltage values for windows of interest
-    retrieve_window_avs(epochs, windows, subj_ID, WINDOWS_PATH / (subj_ID + ".csv"))
+    # retrieve_window_avs(epochs, windows, subj_ID, WINDOWS_PATH / (subj_ID + ".csv"))
 
     # Create single subject averages
     erps = create_ss_avg(epochs, 
