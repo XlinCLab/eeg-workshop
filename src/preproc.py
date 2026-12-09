@@ -32,7 +32,7 @@ def rereference(raw, type = None, mastoid_chans = None):
                 raw.set_channel_types({m: 'misc' for m in mastoids})
     
     elif type == 'old_BV':
-        online_reference = "A1"
+        online_reference = "A2"
         raw.add_reference_channels(online_reference)
         new_refs = mastoid_chans + [online_reference]
         raw.set_eeg_reference(new_refs)
