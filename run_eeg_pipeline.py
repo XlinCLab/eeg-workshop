@@ -52,10 +52,38 @@ reject = {"eeg": 150e-6,
 # reason is that ICA corrects EOG-related activity but only does so for EEG electrodes
 reject_after_ica = {"eeg": 150e-6}
 
-# Criticsl event IDs
-conditions = {"ANT": 116,
-              "REL": 126,
-              "NON": 136}
+# Critical event IDs
+conditions = {
+    "MATCH_AGENT_PRONOMEN": 201,
+    "MATCH_AGENT_ATTRIBUT": 202,
+    "MATCH_AGENT_NOMEN": 203,
+    "MISMATCH_AGENT_PRONOMEN": 206,
+    "MISMATCH_AGENT_ATTRIBUT": 207,
+    "MISMATCH_AGENT_NOMEN": 208,
+    "MATCH_PATIENT_PRONOMEN": 211,
+    "MATCH_PATIENT_ATTRIBUT": 212,
+    "MATCH_PATIENT_NOMEN": 213,
+    "MISMATCH_PATIENT_PRONOMEN": 216,
+    "MISMATCH_PATIENT_ATTRIBUT": 217,
+    "MISMATCH_PATIENT_NOMEN": 218,
+    # NB: only codes for pronouns in filler items
+    "FILLER_GENDER_PRONOMEN": 241,
+    "FILLER_ANIMACY_PRONOMEN": 243,
+    "FILLER_PLURAL_PRONOMEN": 245,
+}
+block_codes = {
+    181,  # block 1
+    182,  # block 2
+    183,  # block 3
+    184,  # block 4
+    185,  # block 5
+}
+action_codes = {
+    195,  # task presented
+    196,  # correct answer
+    197,  # incorrect answer
+    199,  # time-out
+}
 
 # Windows for analysis
 # taken from Bornkessel-Schlesewsky et al. (2015) for the sample data
