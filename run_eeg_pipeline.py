@@ -72,11 +72,11 @@ conditions = {
     "FILLER_PLURAL_PRONOMEN": 245,
 }
 block_codes = {
-    181,  # block 1
-    182,  # block 2
-    183,  # block 3
-    184,  # block 4
-    185,  # block 5
+    1: 181,
+    2: 182,
+    3: 183,
+    4: 184,
+    5: 185,
 }
 action_codes = {
     195,  # task presented
@@ -155,10 +155,13 @@ for b in BIDS_PATH.glob("sub-*"):
         processed.save(processed_file, overwrite = True)
 
     # Process triggers (extract and convert)
-    events, event_id = process_triggers(processed, 
-                                        convert = True, 
-                                        critical_triggers = conditions, 
-                                        item_position=-6)
+    events, event_id = process_triggers(
+        raw=processed, 
+        convert=True, 
+        critical_triggers=conditions,
+        block_codes=block_codes,
+        ignore_codes=action_codes,
+    )
 
     # Epoch data and save epochs
     # NB: Rejection parameters differ depending on whether ICA is performed
