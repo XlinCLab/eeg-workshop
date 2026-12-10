@@ -8,6 +8,8 @@ from mne.preprocessing import create_eog_epochs
 from pathlib import Path
 from typing import Literal
 
+from src.utils import logger
+
 bad_option_ransac = Literal["Ransac"]
 ica_types = Literal["label","eog"]
 
@@ -25,7 +27,7 @@ def rereference(raw, type = None, mastoid_chans = None):
         else:
             # check whether all mastoid channels have been marked as bad (hopefully not)
             if all(c in raw.info['bads'] for c in mastoid_chans):
-                print("Can't rereference to mastoids: both mastoids marked as bad")
+                logger.warning("Can't rereference to mastoids: both mastoids marked as bad")
             else:
                 # only keep "non-bad" mastoid channel for rereferencing
                 mastoids = [c for c in mastoid_chans if c not in raw.info['bads']]
@@ -57,7 +59,7 @@ def set_bads(raw, bads: list | bad_option_ransac | None = None):
         # from https://pyprep.readthedocs.io/en/latest/auto_examples/run_ransac.html
         nd = NoisyChannels(raw, random_state=1337)
         nd.find_bad_by_ransac(channel_wise=True)
-        print(f"found bad channels: {nd.bad_by_ransac}")
+        logger.info(f"Found bad channels: {nd.bad_by_ransac}")
         bads_list = nd.bad_by_ransac
     # if no information is provided (default) set to empty list
     elif bads is None:
@@ -129,7 +131,7 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
         try:
             ica.fit(raw_filtered, picks=ica_picks, decim=decim, reject=reject_ica)
         except RuntimeError:
-            print("Problem with rejection thresholds: abandoning ICA")
+            logger.warning("Problem with rejection thresholds: abandoning ICA")
             return raw
 
         #Find EOG artefacts
@@ -139,7 +141,7 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
         try:
             eog_inds, scores = ica.find_bads_eog(eog_epochs)
         except Exception: # TODO should replace with more specific exception if possible
-            print('Couldn\'t identify any EOG events; abandoning ICA')
+            logger.warning("Couldn't identify any EOG events: abandoning ICA")
             return raw
         
         exclude_idx = eog_inds
@@ -176,7 +178,7 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
                 ica_plot_name =  ica_dir / (subj + '_ica_plot_' + ica_type + '_' + index + '.png')
                 ica.plot_properties(eog_epochs, picks=eog_inds, psd_args={'fmax':35.}, image_args={'sigma':1.}, show=False)[comp].savefig(ica_plot_name)
         except Exception: # TODO should replace with more specific exception if possible
-            print("error plotting ICA components")
+            logger.warning("Error plotting ICA components", exc_info=True)
 
         plt.close('all')
 

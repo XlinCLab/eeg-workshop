@@ -10,7 +10,7 @@ from src.preproc import preproc
 from src.triggers import evaluate_responses, get_trial_responses, process_triggers
 from src.epoch import create_epochs, retrieve_window_avs
 from src.average import create_ss_avg, create_grand_average
-from src.utils import make_parent_dir
+from src.utils import logger, make_parent_dir
 
 ##### OPTIONS #####
 # Perform BIDS conversion?
@@ -139,13 +139,13 @@ for b in BIDS_PATH.glob("sub-*"):
 
     # Extract subject ID
     subj_ID = b.stem.split("-")[1]
-    print(f"processing {subj_ID}")
+    logger.info(f"Processing participant {subj_ID}")
 
     # Preprocess and save processed file
     processed_file = PROCESSED_PATH / (subj_ID + "_raw.fif.gz")
 
     if processed_file.is_file() and (compute_from_scratch is False): # don't recompute if file exists unless requested
-        print(f"Skipping preprocessing for participant {subj_ID}: output exists")
+        logger.info(f"Skipping preprocessing for participant {subj_ID}: output exists")
         processed = mne.io.read_raw(processed_file, preload = True)
     else:
         # Compose BIDS Path
@@ -155,9 +155,10 @@ for b in BIDS_PATH.glob("sub-*"):
         # Read raw file
         raw = read_raw_bids(bids_path = bids_path,  extra_params = {'preload': True})
 
-        # Downsample to default sampling rate (500Hz)
+        # Downsample to default sampling rate (500Hz) if recorded at a higher rate
+        logger.info(f"Sampling rate of participant {subj_ID}: {raw.info['sfreq']:g} Hz")
         if raw.info['sfreq'] > downsample:
-            print(f"Downsampling to {downsample} Hz ...")
+            logger.info(f"Downsampling participant {subj_ID} from {raw.info['sfreq']:g} Hz to {downsample} Hz")
             raw.resample(sfreq=downsample)
 
         processed = preproc(raw, 
@@ -191,7 +192,7 @@ for b in BIDS_PATH.glob("sub-*"):
     epochs_file = EPOCHS_PATH / (subj_ID + "_epo.fif.gz")
 
     if epochs_file.is_file() and (compute_from_scratch is False): # don't recompute if file exists unless requested
-        print(f"Skipping epoching for participant {subj_ID}: output exists")
+        logger.info(f"Skipping epoching for participant {subj_ID}: output exists")
         epochs = mne.read_epochs(epochs_file)
     else:
         epochs = create_epochs(processed, 

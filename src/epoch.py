@@ -1,7 +1,7 @@
 import pandas as pd
 import mne
 
-from src.utils import make_parent_dir
+from src.utils import logger, make_parent_dir
 
 
 def create_epochs(processed, subj, tmin, tmax, events, event_id, baseline = None, reject = None,
@@ -60,7 +60,7 @@ def retrieve_window_avs(epochs, windows, subj, outfile):
 
     # compute average values per window
     for wname, wtimes in windows.items():
-        print(wname, wtimes)
+        logger.info(f"Averaging window {wname}: {wtimes[0]} to {wtimes[1]} s")
         epoch_data_truncated = epoch_data[(epoch_data['time'] >= wtimes[0]) & (epoch_data['time'] <= wtimes[1])]
         epoch_data_truncated = epoch_data_truncated.drop(columns=['time'])
         epoch_data_av = epoch_data_truncated.groupby(['condition', 'epoch'], as_index = False).agg('mean')
