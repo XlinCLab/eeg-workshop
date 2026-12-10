@@ -48,6 +48,9 @@ baseline = None
 reject = {"eeg": 150e-6,
           "eog": 250e-6}
 
+# Downsample to 500Hz
+downsample = 500
+
 # don't reject based on EOG after ICA correction
 # reason is that ICA corrects EOG-related activity but only does so for EEG electrodes
 reject_after_ica = {"eeg": 150e-6}
@@ -142,6 +145,11 @@ for b in BIDS_PATH.glob("sub-*"):
 
         # Read raw file
         raw = read_raw_bids(bids_path = bids_path,  extra_params = {'preload': True})
+
+        # Downsample to default sampling rate (500Hz)
+        if raw.info['sfreq'] > downsample:
+            print(f"Downsampling to {downsample} Hz ...")
+            raw.resample(sfreq=downsample)
 
         processed = preproc(raw, 
                             subj = subj_ID, 
