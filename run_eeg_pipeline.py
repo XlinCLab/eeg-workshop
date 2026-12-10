@@ -3,10 +3,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import mne
 from mne_bids import read_raw_bids, BIDSPath
+import pandas as pd
 
 from src.bids import bids_conversion
 from src.preproc import preproc
-from src.triggers import process_triggers
+from src.triggers import evaluate_responses, get_trial_responses, process_triggers
 from src.epoch import create_epochs, retrieve_window_avs
 from src.average import create_ss_avg, create_grand_average
 
@@ -81,12 +82,17 @@ block_codes = {
     4: 184,
     5: 185,
 }
+QUESTION_CODE = 195
+CORRECT_ANSWER_CODE = 196
+INCORRECT_ANSWER_CODE = 197
+ANSWER_TIMEOUT_CODE = 199
 action_codes = {
-    195,  # task presented
-    196,  # correct answer
-    197,  # incorrect answer
-    199,  # time-out
+    QUESTION_CODE,  # task presented
+    CORRECT_ANSWER_CODE,
+    INCORRECT_ANSWER_CODE,
+    ANSWER_TIMEOUT_CODE,
 }
+per_subject_responses = {}
 
 # Windows for analysis
 # taken from Bornkessel-Schlesewsky et al. (2015) for the sample data
@@ -114,7 +120,9 @@ DIAGNOSTICS_PATH = DATA_PATH / "diagnostics"
 WINDOWS_PATH = DATA_PATH / "windows"
 AV_PATH = DATA_PATH / "evokeds"
 GRAND_PATH = DATA_PATH / "grand_avs"
-PLOT_PATH = Path("outputs/plots")
+OUTPUT_PATH = DATA_PATH / "outputs"
+PLOT_PATH = OUTPUT_PATH / "plots"
+RESPONSES_PATH = OUTPUT_PATH / "responses"
 
 #### CONVERT TO BIDS IF REQUESTED ####
 
@@ -206,6 +214,26 @@ for b in BIDS_PATH.glob("sub-*"):
                          av_path = AV_PATH, 
                          plot=True, 
                          plot_path = DIAGNOSTICS_PATH / "ss_avg_plots")
+
+    # Evaluate subject's answers per question (result and reaction time) and write to CSV
+    # NB: use processed (not raw), as raw is not read in when preprocessing is skipped
+    trial_responses = get_trial_responses(
+        raw=processed,
+        critical_triggers=conditions,
+        block_codes=block_codes,
+        question_code=QUESTION_CODE,
+        correct_code=CORRECT_ANSWER_CODE,
+        incorrect_code=INCORRECT_ANSWER_CODE,
+        timeout_code=ANSWER_TIMEOUT_CODE,
+    )
+    trial_responses.to_csv(RESPONSES_PATH / (subj_ID + "_trial_responses.csv"), index=False)
+
+    # Count subject's correct / incorrect / timed out answers, to aggregate over all subjects
+    per_subject_responses[subj_ID] = evaluate_responses(trial_responses)
+
+# Create dataframe of evaluated responses per participant and write to CSV
+responses_df = pd.DataFrame.from_dict(per_subject_responses, orient="index")
+responses_df.to_csv(RESPONSES_PATH / "evaluated_responses.csv", index_label="subject")
 
 
 #####  CREATE GRAND AVERAGES #####
