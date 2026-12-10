@@ -51,13 +51,15 @@ def process_triggers(raw,
     # basic input validation
     if convert and critical_triggers is None:
         raise ValueError("Must specify critical_triggers when convert = True")
-    ignore_codes = ignore_codes or set()
-    block_codes = block_codes or {}
-    non_item_codes = set(critical_triggers.values()).union(set(block_codes.values())).union(ignore_codes)
 
     events_unique, default_id = get_events(raw)
 
     if convert:
+        # codes that can't be item numbers: used to step back from a critical trigger to its item
+        ignore_codes = ignore_codes or set()
+        block_codes = block_codes or {}
+        non_item_codes = set(critical_triggers.values()).union(set(block_codes.values())).union(ignore_codes)
+
         # create a copy of the events array to hold converted triggers
         events_converted = events_unique.copy()
 
