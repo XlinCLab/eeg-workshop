@@ -1,6 +1,8 @@
 import mne
 import matplotlib.pyplot as plt
 
+from src.utils import make_parent_dir
+
 
 def condition_colors(conditions):
     """Assign each condition its own color, as MNE's default color cycle only has 10.
@@ -22,6 +24,7 @@ def create_ss_avg(epochs, subj, conditions, av_path, plot=False, plot_path=None,
     # create an average per condition
     erps = {c: epochs[c].average() for c in conditions}
 
+    av_path.mkdir(parents=True, exist_ok=True)
     for condition, av in erps.items():
         # save each ss average to file
         av.save(av_path / (subj + "_" + condition + "_ave.fif.gz"), overwrite = True)
@@ -34,7 +37,9 @@ def create_ss_avg(epochs, subj, conditions, av_path, plot=False, plot_path=None,
                                      colors = condition_colors(erps),
                                      axes = "topo", show = False)
         
-        plt.savefig(plot_path / (subj + "ss_av.png"), dpi = 200)
+        plot_file = plot_path / (subj + "ss_av.png")
+        make_parent_dir(plot_file)
+        plt.savefig(plot_file, dpi = 200)
 
     return erps
 
@@ -53,6 +58,7 @@ def create_grand_average(av_path, grand_path, conditions, plot=False, plot_path=
     # Compute grand average
     grand_avs = {cond: mne.grand_average(ss_avs[cond]) for cond in conditions}
 
+    grand_path.mkdir(parents=True, exist_ok=True)
     for condition, av in grand_avs.items():
         # save each grand average to file
         av.save(grand_path / (condition + "_grand_ave.fif.gz"), overwrite = True)
@@ -65,6 +71,8 @@ def create_grand_average(av_path, grand_path, conditions, plot=False, plot_path=
                                      colors = condition_colors(grand_avs),
                                      axes = "topo", show = False)
         
-        plt.savefig(plot_path / ("grand_av.png"), dpi = 200)
+        plot_file = plot_path / "grand_av.png"
+        make_parent_dir(plot_file)
+        plt.savefig(plot_file, dpi = 200)
 
     return grand_avs

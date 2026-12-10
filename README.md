@@ -7,7 +7,6 @@ This repository contains a basic preprocessing pipeline for scalp EEG data and e
 Application of the pipeline presupposes the following directory structure:
 
 .
-├── create_project_dirs.py
 ├── data
 │   ├── diagnostics
 │   │   ├── epochs_dropped
@@ -29,9 +28,8 @@ Application of the pipeline presupposes the following directory structure:
     ├── bids.py
     ├── epoch.py
     ├── preproc.py
-    └── triggers.py
-
-Run create_project_dirs.py to create this directory structure.
+    ├── triggers.py
+    └── utils.py
 
 ## Pipeline
 

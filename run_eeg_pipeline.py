@@ -10,6 +10,7 @@ from src.preproc import preproc
 from src.triggers import evaluate_responses, get_trial_responses, process_triggers
 from src.epoch import create_epochs, retrieve_window_avs
 from src.average import create_ss_avg, create_grand_average
+from src.utils import make_parent_dir
 
 ##### OPTIONS #####
 # Perform BIDS conversion?
@@ -168,6 +169,7 @@ for b in BIDS_PATH.glob("sub-*"):
                             ica_dir = DIAGNOSTICS_PATH / "ica",
                             l_freq = filter_settings["l_freq"], 
                             h_freq = filter_settings["h_freq"])
+        make_parent_dir(processed_file)
         processed.save(processed_file, overwrite = True)
 
     # Process triggers (extract and convert)
@@ -202,6 +204,7 @@ for b in BIDS_PATH.glob("sub-*"):
                                 reject = reject_epochs,
                                 diagnostics_dir = DIAGNOSTICS_PATH / "epochs_dropped",
                                 preproc_suffix = ica)
+        make_parent_dir(epochs_file)
         epochs.save(epochs_file, overwrite = True)
     
     # Retrieve average voltage values for windows of interest
@@ -226,14 +229,18 @@ for b in BIDS_PATH.glob("sub-*"):
         incorrect_code=INCORRECT_ANSWER_CODE,
         timeout_code=ANSWER_TIMEOUT_CODE,
     )
-    trial_responses.to_csv(RESPONSES_PATH / (subj_ID + "_trial_responses.csv"), index=False)
+    trial_responses_file = RESPONSES_PATH / (subj_ID + "_trial_responses.csv")
+    make_parent_dir(trial_responses_file)
+    trial_responses.to_csv(trial_responses_file, index=False)
 
     # Count subject's correct / incorrect / timed out answers, to aggregate over all subjects
     per_subject_responses[subj_ID] = evaluate_responses(trial_responses)
 
 # Create dataframe of evaluated responses per participant and write to CSV
 responses_df = pd.DataFrame.from_dict(per_subject_responses, orient="index")
-responses_df.to_csv(RESPONSES_PATH / "evaluated_responses.csv", index_label="subject")
+responses_file = RESPONSES_PATH / "evaluated_responses.csv"
+make_parent_dir(responses_file)
+responses_df.to_csv(responses_file, index_label="subject")
 
 
 #####  CREATE GRAND AVERAGES #####

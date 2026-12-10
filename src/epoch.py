@@ -1,6 +1,9 @@
 import pandas as pd
 import mne
 
+from src.utils import make_parent_dir
+
+
 def create_epochs(processed, subj, tmin, tmax, events, event_id, baseline = None, reject = None,
                   diagnostics_dir = None, preproc_suffix = None):
     """Create epochs from continuous EEG data
@@ -31,8 +34,11 @@ def create_epochs(processed, subj, tmin, tmax, events, event_id, baseline = None
 
     epochs.drop_bad()                 
     
-    drop_log = epochs.plot_drop_log(show=False)
-    drop_log.savefig(diagnostics_dir / (subj + "_" + str(preproc_suffix) + "_drop_log.png"))
+    if diagnostics_dir is not None:
+        drop_log = epochs.plot_drop_log(show=False)
+        drop_log_file = diagnostics_dir / (subj + "_" + str(preproc_suffix) + "_drop_log.png")
+        make_parent_dir(drop_log_file)
+        drop_log.savefig(drop_log_file)
         
     return epochs
 
@@ -69,5 +75,6 @@ def retrieve_window_avs(epochs, windows, subj, outfile):
     all_wins.reset_index(drop = True, inplace = True)
     
     # write to csv
+    make_parent_dir(outfile)
     all_wins.to_csv(outfile, sep=',')
 

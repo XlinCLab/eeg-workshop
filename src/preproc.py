@@ -5,6 +5,7 @@ from autoreject import get_rejection_threshold
 from mne.preprocessing import ICA
 from mne.preprocessing import create_eog_epochs
 # import csv
+from pathlib import Path
 from typing import Literal
 
 bad_option_ransac = Literal["Ransac"]
@@ -155,6 +156,8 @@ def apply_ica_correction(raw, subj, ica_type: ica_types = "eog", ica_dir = None,
     # If directory for ICA diagnostics was provided
     #Plot components identified as corresponding to EOG artefacts and overlays
     if ica_dir:
+        ica_dir = Path(ica_dir)
+        ica_dir.mkdir(parents=True, exist_ok=True)
         ica_overlay_name = ica_dir / (subj + '_ica_' + ica_type + '_overlay.png')
         ica.plot_overlay(overlay_target, exclude=exclude_idx, show=False).savefig(ica_overlay_name)
 
